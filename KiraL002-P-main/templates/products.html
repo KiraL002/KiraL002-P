@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Sản phẩm - Clothing Shop{% endblock %}
+
+{% block content %}
+
+<style>
+    .card {
+        transition: transform 0.2s;
+        border: none;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .card:hover {
+        transform: translateY(-5px);
+    }
+    .product-image {
+        height: 200px;
+        object-fit: cover;
+    }
+    .filter-section {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 20px;
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-3 mb-4">
+            <div class="filter-section">
+                <h5 class="mb-3">Bộ lọc</h5>
+                <form method="get">
+                    <div class="mb-3">
+                        <label class="form-label">Tìm kiếm</label>
+                        <input type="text" name="search" class="form-control"
+                               value="{{ search_query or '' }}" placeholder="Tên sản phẩm...">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Danh mục</label>
+                        <select name="category" class="form-select">
+                            <option value="">Tất cả danh mục</option>
+                            {% for category in categories %}
+                            <option value="{{ category }}" {% if selected_category == category %}selected{% endif %}>
+                                {{ category }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Thương hiệu</label>
+                        <select name="brand" class="form-select">
+                            <option value="">Tất cả thương hiệu</option>
+                            {% for brand in brands %}
+                            <option value="{{ brand }}" {% if selected_brand == brand %}selected{% endif %}>
+                                {{ brand }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 mb-2">
+                        <i class="fas fa-filter"></i> Lọc sản phẩm
+                    </button>
+                    <a href="/products" class="btn btn-outline-secondary w-100">Xóa bộ lọc</a>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>Danh sách sản phẩm</h1>
+                <span class="badge bg-primary">{{ products|length }} sản phẩm</span>
+            </div>
+
+            {% if products %}
+            <div class="row">
+                {% for product in products %}
+                <div class="col-xl-3 col-lg-4 col-md-6 mb-4">
+                    <div class="card h-100">
+                        <img src="{{ product.hinhAnh or 'https://via.placeholder.com/300x300?text=No+Image' }}"
+                             class="card-img-top product-image"
+                             alt="{{ product.ten }}">
+                        <div class="card-body d-flex flex-column">
+                            <h6 class="card-title">{{ product.ten }}</h6>
+                            <p class="card-text text-muted small mb-1">{{ product.ten_thuonghieu }}</p>
+                            <p class="card-text text-muted small">{{ product.ten_danhmuc }}</p>
+                            <p class="card-text text-primary fw-bold fs-6">
+                                {{ "{:,.0f}".format(product.gia) }} VNĐ
+                            </p>
+                            <div class="mt-auto">
+                                <a href="/product/{{ product.maSP }}" class="btn btn-outline-primary btn-sm w-100 mb-2">
+                                    <i class="fas fa-eye"></i> Xem chi tiết
+                                </a>
+                                {% if current_user %}
+                                <form action="/cart/add/{{ product.maSP }}" method="post" class="d-inline w-100">
+                                    <button type="submit" class="btn btn-primary btn-sm w-100">
+                                        <i class="fas fa-cart-plus"></i> Thêm giỏ hàng
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <div class="alert alert-warning">
+                    <h4>Không tìm thấy sản phẩm nào</h4>
+                    <p>Hãy thử điều chỉnh bộ lọc hoặc tìm kiếm với từ khóa khác.</p>
+                    <a href="/products" class="btn btn-primary">Xem tất cả sản phẩm</a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

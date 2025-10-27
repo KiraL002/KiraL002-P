@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1 class="mb-4">Giỏ hàng của bạn</h1>
+
+{% if not cart_items %}
+<div class="text-center py-5">
+    <div class="alert alert-info">
+        <i class="fas fa-shopping-cart fa-3x mb-3 text-muted"></i>
+        <h4>Giỏ hàng của bạn đang trống</h4>
+        <p class="mb-3">Hãy thêm sản phẩm vào giỏ hàng để bắt đầu mua sắm!</p>
+        <a href="/products" class="btn btn-primary btn-lg">
+            <i class="fas fa-bag-shopping"></i> Tiếp tục mua sắm
+        </a>
+    </div>
+</div>
+{% else %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                {% for item in cart_items %}
+                <div class="row align-items-center mb-4 pb-4 border-bottom">
+                    <div class="col-md-2">
+                        <img src="{{ item.hinhAnh or 'https://via.placeholder.com/300x300?text=No+Image' }}" 
+                             class="img-fluid" 
+                             style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px;"
+                             alt="{{ item.ten }}">
+                    </div>
+                    <div class="col-md-4">
+                        <h6 class="mb-1">{{ item.ten }}</h6>
+                        <p class="text-muted small mb-0">Còn {{ item.stock }} sản phẩm</p>
+                    </div>
+                    <div class="col-md-2">
+                        <p class="mb-0 fw-bold text-primary">
+                            {{ "{:,.0f}".format(item.gia) }} VNĐ
+                        </p>
+                    </div>
+
+                    <div class="col-md-3">
+                        <form action="/cart/update/{{ item.maCTGH }}" method="post" class="d-flex align-items-center justify-content-center">
+                            <button type="submit" name="action" value="decrease" 
+                                    class="btn btn-outline-secondary btn-sm" 
+                                    {% if item.soLuong <= 1 %}disabled{% endif %}>
+                                <i class="fas fa-minus"></i>
+                            </button>
+
+                            <span class="fw-bold mx-3">{{ item.soLuong }}</span>
+
+                            <button type="submit" name="action" value="increase" 
+                                    class="btn btn-outline-secondary btn-sm" 
+                                    {% if item.soLuong >= item.stock %}disabled{% endif %}>
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="col-md-2">
+                        <p class="mb-0 fw-bold">
+                            {{ "{:,.0f}".format(item.subtotal) }} VNĐ
+                        </p>
+                    </div>
+
+                    <div class="col-md-1 text-center">
+                        <form action="/cart/remove/{{ item.maCTGH }}" method="post">
+                            <button type="submit" class="btn btn-danger btn-sm" title="Xóa sản phẩm">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </form>
+                    </div>            
+                    
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Tổng đơn hàng</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Tạm tính:</span>
+                    <span>{{ "{:,.0f}".format(total) }} VNĐ</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Phí vận chuyển:</span>
+                    <span>0 VNĐ</span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between mb-3">
+                    <strong>Tổng cộng:</strong>
+                    <strong class="text-primary fs-5">{{ "{:,.0f}".format(total) }} VNĐ</strong>
+                </div>
+                
+                <div class="d-grid gap-2">
+                    <button class="btn btn-success btn-lg">
+                        <i class="fas fa-credit-card"></i> Thanh toán
+                    </button>
+                    <a href="/products" class="btn btn-outline-primary">
+                        <i class="fas fa-plus"></i> Thêm sản phẩm
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
